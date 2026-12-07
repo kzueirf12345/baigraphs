@@ -7,6 +7,9 @@ namespace baigraphs::error {
 enum class Error {
     FileOpenFailed,
     FileReadFailed,
+    FileWriteFailed,
+    DirectoryCreateFailed,
+    NotImplemented,
 };
 
 [[nodiscard]] std::string_view

@@ -13,6 +13,12 @@ ToString(const Error error) noexcept
         return "Could not open the file";
     case Error::FileReadFailed:
         return "Could not read the file";
+    case Error::FileWriteFailed:
+        return "Could not write the file";
+    case Error::DirectoryCreateFailed:
+        return "Could not create the directory";
+    case Error::NotImplemented:
+        return "Smth is not implemented";
     }
 
     return "Unknown error";
