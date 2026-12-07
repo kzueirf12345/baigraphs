@@ -1,6 +1,7 @@
 #pragma once
 
 #include <expected>
+#include <source_location>
 #include <string_view>
 
 #include <common/Error.hpp>
@@ -9,7 +10,9 @@ namespace baigraphs::error {
 
 std::unexpected<Error>
 ReportFailure(
-    std::string_view operation, Error code, std::string_view detail = {}
+    Error code,
+    std::string_view detail = {},
+    std::source_location location = std::source_location::current()
 ) noexcept;
 
 } // namespace baigraphs::error

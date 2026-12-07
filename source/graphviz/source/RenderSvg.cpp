@@ -8,7 +8,7 @@ std::expected<void, error::Error>
 RenderSvg(const std::string&, const std::filesystem::path&)
 {
     // TODO
-    return error::ReportFailure("render SVG", error::Error::NotImplemented);
+    return error::ReportFailure(error::Error::NotImplemented);
 }
 
 } // namespace baigraphs::graphviz

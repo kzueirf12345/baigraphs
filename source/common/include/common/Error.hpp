@@ -5,10 +5,14 @@
 namespace baigraphs::error {
 
 enum class Error {
+    InvalidArguments,
     FileOpenFailed,
     FileReadFailed,
     FileWriteFailed,
     DirectoryCreateFailed,
+    ConsoleWriteFailed,
+    OutOfMemory,
+    SizeLimitExceeded,
     NotImplemented,
 };
 

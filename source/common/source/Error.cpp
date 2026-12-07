@@ -9,6 +9,8 @@ ToString(const Error error) noexcept
 {
     switch (error)
     {
+    case Error::InvalidArguments:
+        return "Expected one input file";
     case Error::FileOpenFailed:
         return "Could not open the file";
     case Error::FileReadFailed:
@@ -17,6 +19,12 @@ ToString(const Error error) noexcept
         return "Could not write the file";
     case Error::DirectoryCreateFailed:
         return "Could not create the directory";
+    case Error::ConsoleWriteFailed:
+        return "Could not write to standard output";
+    case Error::OutOfMemory:
+        return "Out of memory";
+    case Error::SizeLimitExceeded:
+        return "Size limit exceeded";
     case Error::NotImplemented:
         return "Smth is not implemented";
     }
@@ -26,12 +34,12 @@ ToString(const Error error) noexcept
 
 std::unexpected<Error>
 ReportFailure(
-    const std::string_view operation, const Error code, const std::string_view detail
+    const Error code, const std::string_view detail, const std::source_location location
 ) noexcept
 {
     try
     {
-        std::cerr << "Can't " << operation << ". Error: " << ToString(code);
+        std::cerr << location.file_name() << ':' << location.line() << ": error: " << ToString(code);
         if (!detail.empty())
         {
             std::cerr << ": " << detail;

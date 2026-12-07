@@ -11,6 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 add_subdirectory(source/common)
+add_subdirectory(source/arg_parser)
 add_subdirectory(source/graphviz)
 
 add_executable(${PROJECT_NAME}
@@ -24,5 +25,6 @@ target_compile_definitions(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
+        arg_parser
         common
 )
