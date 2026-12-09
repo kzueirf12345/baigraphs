@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <expected>
 #include <filesystem>
+#include <iosfwd>
 #include <map>
 #include <string_view>
 #include <vector>
@@ -37,6 +38,9 @@ public:
 
     [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
     Postorder() const;
+
+    [[nodiscard]] std::expected<void, error::Error>
+    Serialize(std::ostream& output) const;
 
 private:
     using InDegrees = std::map<Vertex, std::size_t>;

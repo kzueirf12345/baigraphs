@@ -17,6 +17,8 @@ ToString(const Error error) noexcept
         return "Could not read the file";
     case Error::FileWriteFailed:
         return "Could not write the file";
+    case Error::StreamWriteFailed:
+        return "Could not write to the stream";
     case Error::DirectoryCreateFailed:
         return "Could not create the directory";
     case Error::ConsoleWriteFailed:

@@ -9,6 +9,7 @@ enum class Error {
     FileOpenFailed,
     FileReadFailed,
     FileWriteFailed,
+    StreamWriteFailed,
     DirectoryCreateFailed,
     ConsoleWriteFailed,
     InvalidVertexId,

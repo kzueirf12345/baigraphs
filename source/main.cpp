@@ -1,6 +1,8 @@
 #include <cstdlib>
 #include <exception>
 #include <expected>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <new>
 #include <stdexcept>
@@ -56,6 +58,28 @@ GetOrder(const baigraphs::graph::DirectedGraph& graph)
     return order;
 }
 
+[[nodiscard]] static std::filesystem::path
+GetOutputFilename(const std::filesystem::path& input_path)
+{
+    auto filename = input_path.stem();
+    filename += ".dot";
+    return filename;
+}
+
+[[nodiscard]] static std::expected<std::ofstream, baigraphs::error::Error>
+GetStream(const std::filesystem::path& output_path)
+{
+    std::ofstream output(output_path);
+    if (!output)
+    {
+        return baigraphs::error::ReportFailure(
+            baigraphs::error::Error::FileOpenFailed, output_path.string()
+        );
+    }
+
+    return output;
+}
+
 std::expected<void, baigraphs::error::Error>
 Run(const int argc, char* const argv[]) try
 {
@@ -63,6 +87,10 @@ Run(const int argc, char* const argv[]) try
 
     BAIGRAPHS_ASSIGN_OR_RETURN(auto input_graph, baigraphs::graph::DirectedGraph::FromFile(arguments.graph_path));
     BAIGRAPHS_RETURN_IF_ERROR(input_graph.AddStartAndEnd());
+
+    const auto output_path = arguments.output_dir / GetOutputFilename(arguments.graph_path);
+    BAIGRAPHS_ASSIGN_OR_RETURN(auto output, GetStream(output_path));
+    BAIGRAPHS_RETURN_IF_ERROR(input_graph.Serialize(output));
 
     BAIGRAPHS_ASSIGN_OR_RETURN(const auto order, GetOrder(input_graph));
 

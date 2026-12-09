@@ -1,6 +1,7 @@
 add_library(graph STATIC
     source/DirectedGraph.cpp
     source/FromFile.cpp
+    source/Serialize.cpp
     source/Vertex.cpp
 )
 
