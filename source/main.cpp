@@ -1,9 +1,86 @@
 #include <cstdlib>
+#include <exception>
+#include <expected>
 #include <iostream>
+#include <new>
+#include <stdexcept>
+#include <vector>
+
+#include <arg_parser/ArgParser.hpp>
+#include <common/ErrorHandling.hpp>
+#include <graph/DirectedGraph.hpp>
+
+namespace {
+
+[[nodiscard]] std::expected<void, baigraphs::error::Error>
+Run(int argc, char* const argv[]);
+
+} // namespace
 
 int
-main(int argc, char* argv[])
+main(const int argc, char** const argv)
 {
-    std::cerr << "Hi brothers oki oki" << std::endl;
-    return EXIT_SUCCESS;
+    const auto result = Run(argc, argv);
+    return result ? EXIT_SUCCESS : EXIT_FAILURE;
 }
+
+namespace {
+
+[[nodiscard]] static std::expected<void, baigraphs::error::Error>
+PrintOrder(const std::vector<baigraphs::graph::Vertex>& order)
+{
+    std::cout << "Order:";
+    for (const baigraphs::graph::Vertex& vertex : order)
+    {
+        BAIGRAPHS_ASSIGN_OR_RETURN(const auto name, baigraphs::graph::VertexName(vertex));
+        std::cout << ' ' << name;
+    }
+    std::cout << std::endl;
+
+    return {};
+}
+
+[[nodiscard]] static std::expected<std::vector<baigraphs::graph::Vertex>, baigraphs::error::Error>
+GetOrder(const baigraphs::graph::DirectedGraph& graph)
+{
+    auto order = graph.TopologicalSort();
+    if (order == std::unexpected(baigraphs::error::Error::GraphHasCycle))
+    {
+        std::cerr << "Warning: "
+                  << baigraphs::error::ToString(baigraphs::error::Error::GraphHasCycle)
+                  << ". Using DFS postorder.\n";
+
+        return graph.Postorder();
+    }
+
+    return order;
+}
+
+std::expected<void, baigraphs::error::Error>
+Run(const int argc, char* const argv[]) try
+{
+    BAIGRAPHS_ASSIGN_OR_RETURN(const auto arguments, baigraphs::cli::ArgParser::Parse(argc, argv));
+
+    BAIGRAPHS_ASSIGN_OR_RETURN(auto input_graph, baigraphs::graph::DirectedGraph::FromFile(arguments.graph_path));
+    BAIGRAPHS_RETURN_IF_ERROR(input_graph.AddStartAndEnd());
+
+    BAIGRAPHS_ASSIGN_OR_RETURN(const auto order, GetOrder(input_graph));
+
+    return PrintOrder(order);
+}
+catch (const std::bad_alloc&)
+{
+    return baigraphs::error::ReportFailure(baigraphs::error::Error::OutOfMemory);
+}
+catch (const std::length_error&)
+{
+    return baigraphs::error::ReportFailure(baigraphs::error::Error::SizeLimitExceeded);
+}
+catch (const std::exception& exception)
+{
+    return baigraphs::error::ReportFailure(
+        baigraphs::error::Error::UnexpectedFailure, exception.what()
+    );
+}
+
+} // namespace

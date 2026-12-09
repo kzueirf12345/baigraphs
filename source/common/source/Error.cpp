@@ -21,10 +21,20 @@ ToString(const Error error) noexcept
         return "Could not create the directory";
     case Error::ConsoleWriteFailed:
         return "Could not write to standard output";
+    case Error::InvalidVertexId:
+        return "Expected an unsigned 64-bit vertex number";
+    case Error::MissingEdgeVertex:
+        return "Edge endpoint is missing from the graph";
+    case Error::BoundaryVerticesAlreadyPresent:
+        return "The graph already contains Start or End";
+    case Error::GraphHasCycle:
+        return "The graph contains a cycle";
     case Error::OutOfMemory:
         return "Out of memory";
     case Error::SizeLimitExceeded:
         return "Size limit exceeded";
+    case Error::UnexpectedFailure:
+        return "Unexpected failure";
     case Error::NotImplemented:
         return "Smth is not implemented";
     }

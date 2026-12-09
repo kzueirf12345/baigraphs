@@ -1,0 +1,48 @@
+#pragma once
+
+#include <cstddef>
+#include <expected>
+#include <filesystem>
+#include <map>
+#include <string_view>
+#include <vector>
+
+#include <common/Error.hpp>
+#include <graph/Vertex.hpp>
+
+namespace baigraphs::graph {
+
+using AdjacencyList = std::map<Vertex, std::vector<Vertex>>;
+
+class DirectedGraph {
+public:
+    [[nodiscard]] static std::expected<DirectedGraph, error::Error>
+    FromFile(const std::filesystem::path& path, std::string_view separators = " \t\r\v\f");
+
+    [[nodiscard]] std::expected<void, error::Error>
+    AddVertex(Vertex vertex);
+
+    // Precondition: both vertexes is inserted
+    [[nodiscard]] std::expected<void, error::Error>
+    AddEdge(Vertex source, Vertex successor);
+
+    [[nodiscard]] std::expected<void, error::Error>
+    AddStartAndEnd();
+
+    // Precondition: is DAG
+    [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
+    TopologicalSort() const;
+
+    [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
+    Postorder() const;
+
+private:
+    using InDegrees = std::map<Vertex, std::size_t>;
+
+    [[nodiscard]] std::expected<InDegrees, error::Error>
+    CountInDegrees() const;
+
+    AdjacencyList successors_;
+};
+
+} // namespace baigraphs::graph

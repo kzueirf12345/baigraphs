@@ -11,8 +11,13 @@ enum class Error {
     FileWriteFailed,
     DirectoryCreateFailed,
     ConsoleWriteFailed,
+    InvalidVertexId,
+    MissingEdgeVertex,
+    BoundaryVerticesAlreadyPresent,
+    GraphHasCycle,
     OutOfMemory,
     SizeLimitExceeded,
+    UnexpectedFailure,
     NotImplemented,
 };
 

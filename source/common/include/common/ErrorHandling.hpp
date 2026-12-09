@@ -29,7 +29,6 @@ ReportFailure(
         }                                                                  \
     } while (false)
 
-// Evaluate the call once. Optional cleanup statements run only on failure.
 #define BAIGRAPHS_RETURN_IF_ERROR(expression, ...) \
     BAIGRAPHS_DETAIL_CHECK_RESULT((expression) __VA_OPT__(,) __VA_ARGS__)
 
@@ -41,6 +40,5 @@ ReportFailure(
     BAIGRAPHS_DETAIL_CHECK_RESULT(result);                            \
     target = *std::move(result)
 
-// Declare or assign the value in the current scope. Use braces in control-flow bodies.
 #define BAIGRAPHS_ASSIGN_OR_RETURN(target, expression) \
     BAIGRAPHS_DETAIL_ASSIGN_OR_RETURN(target, (expression), BAIGRAPHS_DETAIL_JOIN(baigraphs_result_, __LINE__))
