@@ -11,4 +11,10 @@ digraph {
     Start;
     Start -> 1;
     End;
+    End [label="num: End | order: 1"];
+    2 [label="num: 2 | order: 2"];
+    1 [label="num: 1 | order: 3"];
+    4 [label="num: 4 | order: 4"];
+    3 [label="num: 3 | order: 5"];
+    Start [label="num: Start | order: 6"];
 }

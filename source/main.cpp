@@ -88,11 +88,11 @@ Run(const int argc, char* const argv[]) try
     BAIGRAPHS_ASSIGN_OR_RETURN(auto input_graph, baigraphs::graph::DirectedGraph::FromFile(arguments.graph_path));
     BAIGRAPHS_RETURN_IF_ERROR(input_graph.AddStartAndEnd());
 
+    BAIGRAPHS_ASSIGN_OR_RETURN(const auto order, GetOrder(input_graph));
+
     const auto output_path = arguments.output_dir / GetOutputFilename(arguments.graph_path);
     BAIGRAPHS_ASSIGN_OR_RETURN(auto output, GetStream(output_path));
-    BAIGRAPHS_RETURN_IF_ERROR(input_graph.Serialize(output));
-
-    BAIGRAPHS_ASSIGN_OR_RETURN(const auto order, GetOrder(input_graph));
+    BAIGRAPHS_RETURN_IF_ERROR(input_graph.Serialize(output, order));
 
     return PrintOrder(order);
 }

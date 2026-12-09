@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <iosfwd>
 #include <map>
+#include <span>
 #include <string_view>
 #include <vector>
 
@@ -40,7 +41,7 @@ public:
     Postorder() const;
 
     [[nodiscard]] std::expected<void, error::Error>
-    Serialize(std::ostream& output) const;
+    Serialize(std::ostream& output, std::span<const Vertex> order = {}) const;
 
 private:
     using InDegrees = std::map<Vertex, std::size_t>;
