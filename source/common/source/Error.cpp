@@ -10,7 +10,7 @@ ToString(const Error error) noexcept
     switch (error)
     {
     case Error::InvalidArguments:
-        return "Expected one input file";
+        return "Expected [-i <graph-file>] [-o <output-directory>]";
     case Error::FileOpenFailed:
         return "Could not open the file";
     case Error::FileReadFailed:
