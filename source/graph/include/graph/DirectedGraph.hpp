@@ -29,7 +29,9 @@ public:
     [[nodiscard]] std::expected<void, error::Error>
     AddStartAndEnd();
 
-    // Precondition: is DAG
+    [[nodiscard]] std::expected<bool, error::Error>
+    IsAcyclic() const;
+
     [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
     TopologicalSort() const;
 
@@ -38,6 +40,9 @@ public:
 
 private:
     using InDegrees = std::map<Vertex, std::size_t>;
+
+    [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
+    BuildTopologicalOrder() const;
 
     [[nodiscard]] std::expected<InDegrees, error::Error>
     CountInDegrees() const;

@@ -95,8 +95,27 @@ catch (const std::length_error&)
     return error::ReportFailure(error::Error::SizeLimitExceeded);
 }
 
+std::expected<bool, error::Error>
+DirectedGraph::IsAcyclic() const
+{
+    BAIGRAPHS_ASSIGN_OR_RETURN(const auto order, BuildTopologicalOrder());
+    return order.size() == successors_.size();
+}
+
 std::expected<std::vector<Vertex>, error::Error>
-DirectedGraph::TopologicalSort() const try
+DirectedGraph::TopologicalSort() const
+{
+    BAIGRAPHS_ASSIGN_OR_RETURN(auto order, BuildTopologicalOrder());
+    if (order.size() != successors_.size())
+    {
+        return std::unexpected(error::Error::GraphHasCycle);
+    }
+
+    return order;
+}
+
+std::expected<std::vector<Vertex>, error::Error>
+DirectedGraph::BuildTopologicalOrder() const try
 {
     BAIGRAPHS_ASSIGN_OR_RETURN(auto in_degrees, CountInDegrees());
     std::vector<Vertex> order;
@@ -120,11 +139,6 @@ DirectedGraph::TopologicalSort() const try
                 order.push_back(successor);
             }
         }
-    }
-
-    if (order.size() != in_degrees.size())
-    {
-        return std::unexpected(error::Error::GraphHasCycle);
     }
 
     return order;
