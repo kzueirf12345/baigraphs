@@ -8,6 +8,38 @@
 
 namespace baigraphs::graph {
 
+namespace {
+
+template<typename VisitorInterface>
+class ComponentVisitor final : public VisitorInterface {
+public:
+    ComponentVisitor(
+        std::map<Vertex, std::size_t>& component_ids, const std::size_t component_id,
+        Vertex& representative
+    ) : component_ids_(component_ids), component_id_(component_id), representative_(representative)
+    {
+    }
+
+    [[nodiscard]] bool
+    TryVisit(const Vertex& vertex) override
+    {
+        return component_ids_.try_emplace(vertex, component_id_).second;
+    }
+
+    void
+    OnExit(const Vertex& vertex) override
+    {
+        representative_ = std::min(representative_, vertex);
+    }
+
+private:
+    std::map<Vertex, std::size_t>& component_ids_;
+    std::size_t component_id_;
+    Vertex& representative_;
+};
+
+} // namespace
+
 std::expected<std::vector<DirectedGraph::Component>, error::Error>
 DirectedGraph::BuildSCC() const try
 {
@@ -16,31 +48,16 @@ DirectedGraph::BuildSCC() const try
 
     std::vector<Component> components;
     std::map<Vertex, std::size_t> component_ids;
-    std::vector<Vertex> stack;
+    std::vector<DfsFrame> stack;
 
     for (const Vertex& root : order)
     {
-        const auto component_id = components.size();
-        if (!component_ids.try_emplace(root, component_id).second)
+        Component component{root};
+        ComponentVisitor<IDfsVisitor> visitor(component_ids, components.size(), component.representative);
+        BAIGRAPHS_ASSIGN_OR_RETURN(const bool visited_root, reverse_graph.DFS(root, visitor, stack));
+        if (visited_root)
         {
-            continue;
-        }
-
-        auto& component = components.emplace_back(Component{root});
-        stack.push_back(root);
-        while (!stack.empty())
-        {
-            const auto vertex = stack.back();
-            stack.pop_back();
-            component.representative = std::min(component.representative, vertex);
-
-            for (const Vertex& predecessor : reverse_graph.successors_.at(vertex))
-            {
-                if (component_ids.try_emplace(predecessor, component_id).second)
-                {
-                    stack.push_back(predecessor);
-                }
-            }
+            components.push_back(component);
         }
     }
 
