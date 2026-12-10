@@ -84,9 +84,8 @@ DirectedGraph::AddStartAndEnd() try
     BAIGRAPHS_ASSIGN_OR_RETURN(auto components, BuildSCC());
     std::ranges::sort(components, {}, &Component::representative);
 
-    AdjacencyList boundaries;
-    auto& start_successors = boundaries[start];
-    boundaries.try_emplace(end);
+    auto& start_successors = successors_[start];
+    successors_.try_emplace(end);
 
     if (components.empty())
     {
@@ -99,16 +98,6 @@ DirectedGraph::AddStartAndEnd() try
         {
             start_successors.push_back(component.representative);
         }
-        if (!component.has_outgoing)
-        {
-            auto& successors = successors_.at(component.representative);
-            successors.reserve(successors.size() + 1);
-        }
-    }
-
-    successors_.merge(boundaries);
-    for (const auto& component : components)
-    {
         if (!component.has_outgoing)
         {
             successors_.at(component.representative).push_back(end);
