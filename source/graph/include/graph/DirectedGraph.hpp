@@ -48,6 +48,11 @@ public:
 
 private:
     struct Component;
+    struct DfsFrame;
+    class IDfsVisitor;
+
+    [[nodiscard]] std::expected<bool, error::Error>
+    DFS(const Vertex& root, IDfsVisitor& visitor, std::vector<DfsFrame>& stack) const;
 
     [[nodiscard]] std::expected<DirectedGraph, error::Error>
     BuildReverseGraph() const;
