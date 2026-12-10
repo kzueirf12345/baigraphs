@@ -1,4 +1,5 @@
 add_library(graph STATIC
+    source/BuildSCC.cpp
     source/DirectedGraph.cpp
     source/FromFile.cpp
     source/Serialize.cpp
