@@ -60,10 +60,12 @@ private:
     [[nodiscard]] std::expected<std::vector<Component>, error::Error>
     BuildSCC() const;
 
-    using InDegrees = std::map<Vertex, std::size_t>;
-
     [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
     BuildTopologicalOrder() const;
+
+private:
+
+    using InDegrees = std::map<Vertex, std::size_t>;
 
     [[nodiscard]] std::expected<InDegrees, error::Error>
     CountInDegrees() const;

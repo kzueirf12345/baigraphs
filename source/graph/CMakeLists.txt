@@ -3,6 +3,7 @@ add_library(graph STATIC
     source/DFS.cpp
     source/DirectedGraph.cpp
     source/FromFile.cpp
+    source/Order.cpp
     source/Serialize.cpp
     source/Vertex.cpp
 )
