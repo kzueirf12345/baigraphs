@@ -172,45 +172,45 @@ catch (const std::length_error&)
     return error::ReportFailure(error::Error::SizeLimitExceeded);
 }
 
+namespace {
+
+template<typename VisitorInterface>
+class PostorderVisitor final : public VisitorInterface {
+public:
+    explicit PostorderVisitor(std::vector<Vertex>& order) : order_(order)
+    {
+    }
+
+    [[nodiscard]] bool
+    TryVisit(const Vertex& vertex) override
+    {
+        return visited_.insert(vertex).second;
+    }
+
+    void
+    OnExit(const Vertex& vertex) override
+    {
+        order_.push_back(vertex);
+    }
+
+private:
+    std::set<Vertex> visited_;
+    std::vector<Vertex>& order_;
+};
+
+} // namespace
+
 std::expected<std::vector<Vertex>, error::Error>
 DirectedGraph::Postorder() const try
 {
-    struct Frame {
-        Vertex vertex;
-        std::vector<Vertex>::const_iterator next_it;
-        std::vector<Vertex>::const_iterator end_it;
-    };
-
-    std::set<Vertex> visited;
-    std::vector<Frame> stack;
     std::vector<Vertex> order;
     order.reserve(successors_.size());
 
+    PostorderVisitor<IDfsVisitor> visitor(order);
+    std::vector<DfsFrame> stack;
     for (const auto& [vertex, successors] : successors_)
     {
-        if (visited.insert(vertex).second)
-        {
-            stack.push_back({vertex, successors.begin(), successors.end()});
-        }
-
-        while (!stack.empty())
-        {
-            auto& frame = stack.back();
-            if (frame.next_it != frame.end_it)
-            {
-                const auto& successor = *frame.next_it++;
-                if (visited.insert(successor).second)
-                {
-                    const auto& next_successors = successors_.at(successor);
-                    stack.push_back({successor, next_successors.begin(), next_successors.end()});
-                }
-            }
-            else
-            {
-                order.push_back(frame.vertex);
-                stack.pop_back();
-            }
-        }
+        BAIGRAPHS_RETURN_IF_ERROR(DFS(vertex, visitor, stack));
     }
 
     return order;
