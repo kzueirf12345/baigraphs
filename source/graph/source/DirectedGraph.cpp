@@ -1,5 +1,6 @@
 #include <graph/DirectedGraph.hpp>
 
+#include <algorithm>
 #include <new>
 #include <set>
 #include <stdexcept>
@@ -202,6 +203,14 @@ catch (const std::bad_alloc&)
 catch (const std::length_error&)
 {
     return error::ReportFailure(error::Error::SizeLimitExceeded);
+}
+
+std::expected<std::vector<Vertex>, error::Error>
+DirectedGraph::RPO() const
+{
+    BAIGRAPHS_ASSIGN_OR_RETURN(auto order, Postorder());
+    std::ranges::reverse(order);
+    return order;
 }
 
 std::expected<DirectedGraph::InDegrees, error::Error>

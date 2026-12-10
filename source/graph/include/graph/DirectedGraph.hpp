@@ -40,6 +40,9 @@ public:
     [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
     Postorder() const;
 
+    [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
+    RPO() const;
+
     [[nodiscard]] std::expected<void, error::Error>
     Serialize(std::ostream& output, std::span<const Vertex> order = {}) const;
 
