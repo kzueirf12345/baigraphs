@@ -50,9 +50,9 @@ GetOrder(const baigraphs::graph::DirectedGraph& graph)
     {
         std::cerr << "Warning: "
                   << baigraphs::error::ToString(baigraphs::error::Error::GraphHasCycle)
-                  << ". Using DFS postorder.\n";
+                  << ". Using DFS reverse postorder (RPO).\n";
 
-        return graph.Postorder();
+        return graph.RPO();
     }
 
     return order;
