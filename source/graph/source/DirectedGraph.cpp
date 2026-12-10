@@ -47,6 +47,30 @@ catch (const std::length_error&)
     return error::ReportFailure(error::Error::SizeLimitExceeded);
 }
 
+std::expected<DirectedGraph, error::Error>
+DirectedGraph::BuildReverseGraph() const try
+{
+    DirectedGraph reverse_graph;
+    for (const auto& [vertex, successors] : successors_)
+    {
+        reverse_graph.successors_.try_emplace(vertex);
+        for (const Vertex& successor : successors)
+        {
+            reverse_graph.successors_[successor].push_back(vertex);
+        }
+    }
+
+    return reverse_graph;
+}
+catch (const std::bad_alloc&)
+{
+    return error::ReportFailure(error::Error::OutOfMemory);
+}
+catch (const std::length_error&)
+{
+    return error::ReportFailure(error::Error::SizeLimitExceeded);
+}
+
 std::expected<void, error::Error>
 DirectedGraph::AddStartAndEnd() try
 {

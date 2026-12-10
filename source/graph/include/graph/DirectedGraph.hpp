@@ -47,6 +47,9 @@ public:
     Serialize(std::ostream& output, std::span<const Vertex> order = {}) const;
 
 private:
+    [[nodiscard]] std::expected<DirectedGraph, error::Error>
+    BuildReverseGraph() const;
+
     using InDegrees = std::map<Vertex, std::size_t>;
 
     [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
