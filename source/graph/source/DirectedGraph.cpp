@@ -1,4 +1,4 @@
-#include <graph/DirectedGraph.hpp>
+#include "DirectedGraphInternal.hpp"
 
 #include <algorithm>
 #include <new>
@@ -81,34 +81,40 @@ DirectedGraph::AddStartAndEnd() try
         return error::ReportFailure(error::Error::BoundaryVerticesAlreadyPresent);
     }
 
-    BAIGRAPHS_ASSIGN_OR_RETURN(const auto in_degrees, CountInDegrees());
+    BAIGRAPHS_ASSIGN_OR_RETURN(auto components, BuildSCC());
+    std::ranges::sort(components, {}, &Component::representative);
 
     AdjacencyList boundaries;
     auto& start_successors = boundaries[start];
     boundaries.try_emplace(end);
 
-    if (successors_.empty())
+    if (components.empty())
     {
         start_successors.push_back(end);
     }
 
-    for (auto& [vertex, successors] : successors_)
+    for (const auto& component : components)
     {
-        if (in_degrees.at(vertex) == 0)
+        if (!component.has_incoming)
         {
-            start_successors.push_back(vertex);
+            start_successors.push_back(component.representative);
         }
-    }
-
-    for (auto& [vertex, successors] : successors_)
-    {
-        if (successors.empty())
+        if (!component.has_outgoing)
         {
-            successors.push_back(end);
+            auto& successors = successors_.at(component.representative);
+            successors.reserve(successors.size() + 1);
         }
     }
 
     successors_.merge(boundaries);
+    for (const auto& component : components)
+    {
+        if (!component.has_outgoing)
+        {
+            successors_.at(component.representative).push_back(end);
+        }
+    }
+
     return {};
 }
 catch (const std::bad_alloc&)
