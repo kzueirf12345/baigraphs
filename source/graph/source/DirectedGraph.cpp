@@ -22,19 +22,7 @@ catch (const std::bad_alloc&)
 std::expected<void, error::Error>
 DirectedGraph::AddEdge(const Vertex source, const Vertex successor) try
 {
-    const auto source_it = successors_.find(source);
-    const bool source_missing = source_it == successors_.end();
-
-    if (source_missing || !successors_.contains(successor))
-    {
-        const auto missing_vertex = source_missing ? source : successor;
-        BAIGRAPHS_ASSIGN_OR_RETURN(const auto name, VertexName(missing_vertex));
-        const auto detail = (source_missing ? "source " : "successor ") + name;
-
-        return error::ReportFailure(error::Error::MissingEdgeVertex, detail);
-    }
-
-    source_it->second.push_back(successor);
+    successors_.find(source)->second.push_back(successor);
     return {};
 }
 catch (const std::bad_alloc&)
@@ -47,19 +35,27 @@ catch (const std::length_error&)
 }
 
 std::expected<DirectedGraph, error::Error>
-DirectedGraph::BuildReverseGraph() const try
+DirectedGraph::BuildReverseGraph() const
 {
     DirectedGraph reverse_graph;
+    BAIGRAPHS_ASSIGN_OR_RETURN(reverse_graph.successors_, BuildPredecessors());
+    return reverse_graph;
+}
+
+std::expected<AdjacencyList, error::Error>
+DirectedGraph::BuildPredecessors() const try
+{
+    AdjacencyList predecessors;
     for (const auto& [vertex, successors] : successors_)
     {
-        reverse_graph.successors_.try_emplace(vertex);
+        predecessors.try_emplace(vertex);
         for (const Vertex& successor : successors)
         {
-            reverse_graph.successors_[successor].push_back(vertex);
+            predecessors[successor].push_back(vertex);
         }
     }
 
-    return reverse_graph;
+    return predecessors;
 }
 catch (const std::bad_alloc&)
 {

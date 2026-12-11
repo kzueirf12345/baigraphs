@@ -7,14 +7,14 @@
 namespace baigraphs::graph {
 
 std::expected<std::string, error::Error>
-VertexName(const Vertex& vertex) try
+Vertex::Name() const try
 {
-    if (const auto* const number = std::get_if<VertexId>(&vertex))
+    if (kind_ == Kind::Number)
     {
-        return std::to_string(*number);
+        return std::to_string(id_);
     }
 
-    return std::get<BoundaryVertex>(vertex) == BoundaryVertex::Start ? "Start" : "End";
+    return kind_ == Kind::Start ? "Start" : "End";
 }
 catch (const std::bad_alloc&)
 {

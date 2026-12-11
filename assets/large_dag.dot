@@ -1,6 +1,10 @@
 digraph {
     node [shape=record];
     edge [constraint=false];
+    Start;
+    Start -> 1;
+    Start -> 21;
+    Start -> 32;
     1;
     1 -> 2;
     1 -> 3;
@@ -83,10 +87,6 @@ digraph {
     31 -> End;
     32;
     32 -> End;
-    Start;
-    Start -> 1;
-    Start -> 21;
-    Start -> 32;
     End;
     Start [label="num: Start | order: 1"];
     1 [label="num: 1 | order: 2"];

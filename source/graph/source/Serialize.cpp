@@ -22,12 +22,12 @@ DirectedGraph::Serialize(std::ostream& output, const std::span<const Vertex> ord
 
     for (const auto& [vertex, successors] : successors_)
     {
-        BAIGRAPHS_ASSIGN_OR_RETURN(const auto name, VertexName(vertex));
+        BAIGRAPHS_ASSIGN_OR_RETURN(const auto name, vertex.Name());
         output << "    " << name << ";\n";
 
         for (const Vertex& successor : successors)
         {
-            BAIGRAPHS_ASSIGN_OR_RETURN(const auto successor_name, VertexName(successor));
+            BAIGRAPHS_ASSIGN_OR_RETURN(const auto successor_name, successor.Name());
             output << "    " << name << " -> " << successor_name << ";\n";
         }
     }
@@ -36,7 +36,7 @@ DirectedGraph::Serialize(std::ostream& output, const std::span<const Vertex> ord
     for (std::size_t index = 0; index < order.size(); ++index)
     {
         const auto& vertex = order[index];
-        BAIGRAPHS_ASSIGN_OR_RETURN(auto name, VertexName(vertex));
+        BAIGRAPHS_ASSIGN_OR_RETURN(auto name, vertex.Name());
 
         const auto position = index + 1;
         output << "    " << name << " [label=\"num: " << name

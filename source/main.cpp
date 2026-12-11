@@ -6,6 +6,7 @@
 #include <iostream>
 #include <new>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 #include <arg_parser/ArgParser.hpp>
@@ -34,7 +35,7 @@ PrintOrder(const std::vector<baigraphs::graph::Vertex>& order)
     std::cout << "Order:";
     for (const baigraphs::graph::Vertex& vertex : order)
     {
-        BAIGRAPHS_ASSIGN_OR_RETURN(const auto name, baigraphs::graph::VertexName(vertex));
+        BAIGRAPHS_ASSIGN_OR_RETURN(const auto name, vertex.Name());
         std::cout << ' ' << name;
     }
     std::cout << std::endl;
@@ -59,9 +60,10 @@ GetOrder(const baigraphs::graph::DirectedGraph& graph)
 }
 
 [[nodiscard]] static std::filesystem::path
-GetOutputFilename(const std::filesystem::path& input_path)
+GetOutputFilename(const std::filesystem::path& input_path, const std::string_view suffix = {})
 {
     auto filename = input_path.stem();
+    filename += suffix;
     filename += ".dot";
     return filename;
 }
@@ -93,6 +95,12 @@ Run(const int argc, char* const argv[]) try
     const auto output_path = arguments.output_dir / GetOutputFilename(arguments.graph_path);
     BAIGRAPHS_ASSIGN_OR_RETURN(auto output, GetStream(output_path));
     BAIGRAPHS_RETURN_IF_ERROR(input_graph.Serialize(output, order));
+
+    BAIGRAPHS_ASSIGN_OR_RETURN(const auto dominator_tree, input_graph.BuildDominatorTree());
+
+    const auto dominator_path = arguments.output_dir / GetOutputFilename(arguments.graph_path, "_dominators");
+    BAIGRAPHS_ASSIGN_OR_RETURN(auto dominator_output, GetStream(dominator_path));
+    BAIGRAPHS_RETURN_IF_ERROR(dominator_tree.Serialize(dominator_output));
 
     return PrintOrder(order);
 }

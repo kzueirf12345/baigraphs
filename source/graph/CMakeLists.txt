@@ -1,4 +1,5 @@
 add_library(graph STATIC
+    source/BuildDominatorTree.cpp
     source/BuildSCC.cpp
     source/DFS.cpp
     source/DirectedGraph.cpp
