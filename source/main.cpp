@@ -102,6 +102,13 @@ Run(const int argc, char* const argv[]) try
     BAIGRAPHS_ASSIGN_OR_RETURN(auto dominator_output, GetStream(dominator_path));
     BAIGRAPHS_RETURN_IF_ERROR(dominator_tree.Serialize(dominator_output));
 
+    BAIGRAPHS_ASSIGN_OR_RETURN(const auto post_dominator_tree, input_graph.BuildPostDominatorTree());
+
+    const auto post_dominator_path =
+        arguments.output_dir / GetOutputFilename(arguments.graph_path, "_postdominators");
+    BAIGRAPHS_ASSIGN_OR_RETURN(auto post_dominator_output, GetStream(post_dominator_path));
+    BAIGRAPHS_RETURN_IF_ERROR(post_dominator_tree.Serialize(post_dominator_output));
+
     return PrintOrder(order);
 }
 catch (const std::bad_alloc&)

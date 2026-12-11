@@ -119,9 +119,38 @@ catch (const std::length_error&)
 }
 
 std::expected<std::vector<Vertex>, error::Error>
+DirectedGraph::PostorderFrom(const Vertex& root) const try
+{
+    std::vector<Vertex> order;
+    order.reserve(successors_.size());
+
+    PostorderVisitor<IDfsVisitor> visitor(order);
+    std::vector<DfsFrame> stack;
+    BAIGRAPHS_RETURN_IF_ERROR(DFS(root, visitor, stack));
+
+    return order;
+}
+catch (const std::bad_alloc&)
+{
+    return error::ReportFailure(error::Error::OutOfMemory);
+}
+catch (const std::length_error&)
+{
+    return error::ReportFailure(error::Error::SizeLimitExceeded);
+}
+
+std::expected<std::vector<Vertex>, error::Error>
 DirectedGraph::RPO() const
 {
     BAIGRAPHS_ASSIGN_OR_RETURN(auto order, Postorder());
+    std::ranges::reverse(order);
+    return order;
+}
+
+std::expected<std::vector<Vertex>, error::Error>
+DirectedGraph::RPOFrom(const Vertex& root) const
+{
+    BAIGRAPHS_ASSIGN_OR_RETURN(auto order, PostorderFrom(root));
     std::ranges::reverse(order);
     return order;
 }

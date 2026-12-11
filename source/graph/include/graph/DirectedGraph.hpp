@@ -50,6 +50,10 @@ public:
     [[nodiscard]] std::expected<DirectedGraph, error::Error>
     BuildDominatorTree() const;
 
+    // Precondition: AddStartAndEnd()
+    [[nodiscard]] std::expected<DirectedGraph, error::Error>
+    BuildPostDominatorTree() const;
+
     [[nodiscard]] std::expected<void, error::Error>
     Serialize(std::ostream& output, std::span<const Vertex> order = {}) const;
 
@@ -61,8 +65,17 @@ private:
     [[nodiscard]] std::expected<bool, error::Error>
     DFS(const Vertex& root, IDfsVisitor& visitor, std::vector<DfsFrame>& stack) const;
 
+    [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
+    PostorderFrom(const Vertex& root) const;
+
+    [[nodiscard]] std::expected<std::vector<Vertex>, error::Error>
+    RPOFrom(const Vertex& root) const;
+
     [[nodiscard]] std::expected<AdjacencyList, error::Error>
     BuildPredecessors() const;
+
+    [[nodiscard]] std::expected<DirectedGraph, error::Error>
+    BuildDominatorsFrom(const Vertex& root) const;
 
     [[nodiscard]] std::expected<std::vector<Component>, error::Error>
     BuildSCC() const;

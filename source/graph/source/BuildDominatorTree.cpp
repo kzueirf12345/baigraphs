@@ -36,9 +36,22 @@ Intersect(
 } // namespace
 
 std::expected<DirectedGraph, error::Error>
-DirectedGraph::BuildDominatorTree() const try
+DirectedGraph::BuildDominatorTree() const
 {
-    BAIGRAPHS_ASSIGN_OR_RETURN(const auto order, RPO());
+    return BuildDominatorsFrom(BoundaryVertex::Start);
+}
+
+std::expected<DirectedGraph, error::Error>
+DirectedGraph::BuildPostDominatorTree() const
+{
+    BAIGRAPHS_ASSIGN_OR_RETURN(const auto reverse_graph, BuildReverseGraph());
+    return reverse_graph.BuildDominatorsFrom(BoundaryVertex::End);
+}
+
+std::expected<DirectedGraph, error::Error>
+DirectedGraph::BuildDominatorsFrom(const Vertex& root) const try
+{
+    BAIGRAPHS_ASSIGN_OR_RETURN(const auto order, RPOFrom(root));
 
     std::map<Vertex, std::size_t> indices;
     for (std::size_t index = 0; index < order.size(); ++index)
@@ -49,7 +62,7 @@ DirectedGraph::BuildDominatorTree() const try
     BAIGRAPHS_ASSIGN_OR_RETURN(const auto predecessors, BuildPredecessors());
 
     std::vector<std::optional<std::size_t>> idom(order.size());
-    idom[0] = 0; // Start
+    idom[0] = 0; // Root
 
     bool changed = false;
     do
