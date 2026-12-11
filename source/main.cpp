@@ -12,6 +12,7 @@
 #include <arg_parser/ArgParser.hpp>
 #include <common/ErrorHandling.hpp>
 #include <graph/DirectedGraph.hpp>
+#include <graphviz/RenderSvg.hpp>
 
 namespace {
 
@@ -78,23 +79,32 @@ Run(const int argc, char* const argv[]) try
 
     BAIGRAPHS_ASSIGN_OR_RETURN(const auto order, GetOrder(input_graph));
 
-    const auto output_path = arguments.output_dir / GetOutputFilename(arguments.graph_path);
-    BAIGRAPHS_ASSIGN_OR_RETURN(auto output, GetStream(output_path));
-    BAIGRAPHS_RETURN_IF_ERROR(input_graph.Serialize(output, order));
-
-    BAIGRAPHS_ASSIGN_OR_RETURN(const auto dominator_tree, input_graph.BuildDominatorTree());
-
+    const auto output_path = 
+        arguments.output_dir / GetOutputFilename(arguments.graph_path);
     const auto dominator_path =
         arguments.output_dir / GetOutputFilename(arguments.graph_path, "_dominators");
-    BAIGRAPHS_ASSIGN_OR_RETURN(auto dominator_output, GetStream(dominator_path));
-    BAIGRAPHS_RETURN_IF_ERROR(dominator_tree.Serialize(dominator_output));
-
-    BAIGRAPHS_ASSIGN_OR_RETURN(const auto post_dominator_tree, input_graph.BuildPostDominatorTree());
-
     const auto post_dominator_path =
         arguments.output_dir / GetOutputFilename(arguments.graph_path, "_postdominators");
-    BAIGRAPHS_ASSIGN_OR_RETURN(auto post_dominator_output, GetStream(post_dominator_path));
-    BAIGRAPHS_RETURN_IF_ERROR(post_dominator_tree.Serialize(post_dominator_output));
+
+    {
+        BAIGRAPHS_ASSIGN_OR_RETURN(auto output, GetStream(output_path));
+        BAIGRAPHS_RETURN_IF_ERROR(input_graph.Serialize(output, order));
+
+        BAIGRAPHS_ASSIGN_OR_RETURN(const auto dominator_tree, input_graph.BuildDominatorTree());
+        BAIGRAPHS_ASSIGN_OR_RETURN(auto dominator_output, GetStream(dominator_path));
+        BAIGRAPHS_RETURN_IF_ERROR(dominator_tree.Serialize(dominator_output));
+
+        BAIGRAPHS_ASSIGN_OR_RETURN(const auto post_dominator_tree, input_graph.BuildPostDominatorTree());
+        BAIGRAPHS_ASSIGN_OR_RETURN(auto post_dominator_output, GetStream(post_dominator_path));
+        BAIGRAPHS_RETURN_IF_ERROR(post_dominator_tree.Serialize(post_dominator_output));
+    }
+
+    for (const auto* dot_path : {&output_path, &dominator_path, &post_dominator_path})
+    {
+        auto svg_path = *dot_path;
+        svg_path.replace_extension(".svg");
+        BAIGRAPHS_RETURN_IF_ERROR(baigraphs::graphviz::RenderSvg(*dot_path, svg_path));
+    }
 
     return {};
 }

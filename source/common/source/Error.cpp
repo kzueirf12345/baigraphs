@@ -31,6 +31,10 @@ ToString(const Error error) noexcept
         return "The graph already contains Start or End";
     case Error::GraphHasCycle:
         return "The graph contains a cycle";
+    case Error::GraphvizLaunchFailed:
+        return "Could not launch dot";
+    case Error::GraphvizRenderFailed:
+        return "Could not render SVG with dot";
     case Error::OutOfMemory:
         return "Out of memory";
     case Error::SizeLimitExceeded:

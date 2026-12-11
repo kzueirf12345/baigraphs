@@ -16,6 +16,8 @@ enum class Error {
     MissingEdgeVertex,
     BoundaryVerticesAlreadyPresent,
     GraphHasCycle,
+    GraphvizLaunchFailed,
+    GraphvizRenderFailed,
     OutOfMemory,
     SizeLimitExceeded,
     UnexpectedFailure,
