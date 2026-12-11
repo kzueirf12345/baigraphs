@@ -29,20 +29,6 @@ main(const int argc, char** const argv)
 
 namespace {
 
-[[nodiscard]] static std::expected<void, baigraphs::error::Error>
-PrintOrder(const std::vector<baigraphs::graph::Vertex>& order)
-{
-    std::cout << "Order:";
-    for (const baigraphs::graph::Vertex& vertex : order)
-    {
-        BAIGRAPHS_ASSIGN_OR_RETURN(const auto name, vertex.Name());
-        std::cout << ' ' << name;
-    }
-    std::cout << std::endl;
-
-    return {};
-}
-
 [[nodiscard]] static std::expected<std::vector<baigraphs::graph::Vertex>, baigraphs::error::Error>
 GetOrder(const baigraphs::graph::DirectedGraph& graph)
 {
@@ -98,7 +84,8 @@ Run(const int argc, char* const argv[]) try
 
     BAIGRAPHS_ASSIGN_OR_RETURN(const auto dominator_tree, input_graph.BuildDominatorTree());
 
-    const auto dominator_path = arguments.output_dir / GetOutputFilename(arguments.graph_path, "_dominators");
+    const auto dominator_path =
+        arguments.output_dir / GetOutputFilename(arguments.graph_path, "_dominators");
     BAIGRAPHS_ASSIGN_OR_RETURN(auto dominator_output, GetStream(dominator_path));
     BAIGRAPHS_RETURN_IF_ERROR(dominator_tree.Serialize(dominator_output));
 
@@ -109,7 +96,7 @@ Run(const int argc, char* const argv[]) try
     BAIGRAPHS_ASSIGN_OR_RETURN(auto post_dominator_output, GetStream(post_dominator_path));
     BAIGRAPHS_RETURN_IF_ERROR(post_dominator_tree.Serialize(post_dominator_output));
 
-    return PrintOrder(order);
+    return {};
 }
 catch (const std::bad_alloc&)
 {
